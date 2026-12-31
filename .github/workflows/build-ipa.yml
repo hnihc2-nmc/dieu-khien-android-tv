@@ -1,0 +1,47 @@
+name: Build unsigned IPA
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack source
+        run: unzip -o source.zip
+      - name: Build for iOS device (unsigned)
+        run: |
+          swift build -c release --triple arm64-apple-ios16.0
+      - name: Package IPA
+        run: |
+          APP="Payload/DieuKhienTV.app"
+          mkdir -p "$APP"
+          BIN=$(find .build -name DieuKhienTV -type f -path "*release*" | head -1)
+          cp "$BIN" "$APP/DieuKhienTV"
+          cp Icon.png "$APP/AppIcon.png" || true
+          cat > "$APP/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+          <key>CFBundleExecutable</key><string>DieuKhienTV</string>
+          <key>CFBundleIdentifier</key><string>com.leo.dieukhientv</string>
+          <key>CFBundleName</key><string>Dieu Khien TV</string>
+          <key>CFBundleDisplayName</key><string>Dieu Khien TV</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>CFBundleShortVersionString</key><string>1.0.0</string>
+          <key>CFBundleVersion</key><string>1</string>
+          <key>MinimumOSVersion</key><string>16.0</string>
+          <key>UIDeviceFamily</key><array><integer>1</integer></array>
+          <key>NSLocalNetworkUsageDescription</key><string>App can ket noi mang noi bo de tim va dieu khien Android TV cung Wi-Fi.</string>
+          <key>NSBonjourServices</key><array><string>_androidtvremote2._tcp</string><string>_googlecast._tcp</string></array>
+          <key>UILaunchScreen</key><dict/>
+          <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+          <key>UIUserInterfaceStyle</key><string>Dark</string>
+          </dict>
+          </plist>
+          PLIST
+          zip -r DieuKhienAndroidTV.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DieuKhienAndroidTV-unsigned-ipa
+          path: DieuKhienAndroidTV.ipa
