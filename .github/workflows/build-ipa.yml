@@ -10,7 +10,7 @@ jobs:
         run: unzip -o source.zip
       - name: Build for iOS device (unsigned)
         run: |
-          swift build -c release --triple arm64-apple-ios16.0
+          swift build -c release --triple arm64-apple-ios16.0 --sdk "$(xcrun --sdk iphoneos --show-sdk-path)"
       - name: Package IPA
         run: |
           APP="Payload/DieuKhienTV.app"
